@@ -1,0 +1,22 @@
+# User-specific settings and generated output
+config.json
+ergebnisse.csv
+tracker.log
+test_frame.png
+debug_frames/
+Ergebnisse/*.xlsx
+!Ergebnisse/.gitkeep
+
+# Local installer/build products (not source files)
+.venv/
+.venv-win-build/
+build/
+runtime/
+installer/.runtime-build/
+installer/.cache/
+dist/
+*.iss.tmp
+
+# Python cache
+__pycache__/
+*.py[cod]

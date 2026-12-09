@@ -1,0 +1,27 @@
+{
+  "capture": {
+    "monitor": 1,
+    "region": null,
+    "interval_seconds": 1.0,
+    "save_debug_frames": false,
+    "debug_dir": "debug_frames"
+  },
+  "ocr": {
+    "tesseract_cmd": null,
+    "tessdata_dir": null,
+    "lang": "deu+eng",
+    "psm": 11,
+    "upscale": 2
+  },
+  "detection": {
+    "sold_keywords": ["hat gewonnen", "verkauft", "sold", "gewonnen"],
+    "sold_confirm_frames": 2,
+    "reset_after_frames": 3,
+    "min_title_length": 6
+  },
+  "output": {
+    "csv_path": "ergebnisse.csv",
+    "xlsx_path": "Ergebnisse/ergebnisse.xlsx",
+    "log_path": "tracker.log"
+  }
+}
