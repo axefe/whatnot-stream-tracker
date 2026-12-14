@@ -1,0 +1,8 @@
+# Direkt- und transitive Python-Abhängigkeiten, auf die der Setup-Build geprüft wird.
+# Aktualisieren und testen, bevor eine neue Setup-Version veröffentlicht wird.
+mss==10.2.0
+Pillow==13.0.0
+pytesseract==0.3.13
+openpyxl==3.1.5
+et-xmlfile==2.0.0
+packaging==26.4

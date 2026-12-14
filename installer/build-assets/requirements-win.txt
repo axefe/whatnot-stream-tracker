@@ -1,0 +1,8 @@
+# Fully pinned Windows desktop build dependencies (Python 3.14 x64).
+# Essentials contains QtCore/Gui/Widgets and avoids unused WebEngine/PDF wheels.
+PySide6-Essentials==6.12.1
+PyInstaller==6.22.3
+mss==10.2.0
+Pillow==13.0.0
+pytesseract==0.3.13
+openpyxl==3.1.5

@@ -1,0 +1,48 @@
+name: Build Windows desktop setup
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up tested Python x64
+        uses: actions/setup-python@v6
+        with:
+          python-version: "3.14.11"
+          architecture: "x64"
+
+      - name: Ensure Inno Setup 6 is available
+        shell: pwsh
+        run: |
+          $iscc = Get-Command ISCC.exe -ErrorAction SilentlyContinue
+          if (-not $iscc) {
+            choco install innosetup --yes --no-progress
+          }
+          if (-not (Get-Command ISCC.exe -ErrorAction SilentlyContinue)) {
+            $candidate = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
+            if (-not (Test-Path -LiteralPath $candidate)) {
+              throw 'Inno Setup 6 compiler could not be located.'
+            }
+          }
+
+      - name: Test, package and create Setup.exe
+        shell: pwsh
+        run: .\installer\build_desktop.ps1
+
+      - name: Upload Windows installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: Whatnot-Stream-Tracker-v1.4.0-Setup
+          path: dist/Whatnot-Stream-Tracker-v1.4.0-Setup.exe
+          if-no-files-found: error
+          retention-days: 7

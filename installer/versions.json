@@ -1,0 +1,27 @@
+{
+  "setup_version": "1.4.0",
+  "target_architecture": "x64",
+  "python": {
+    "version": "3.14.11",
+    "minimum_compatible": "3.14.11",
+    "maximum_compatible_exclusive": "3.15.0",
+    "url": "https://www.python.org/ftp/python/3.14.11/python-3.14.11-amd64.exe",
+    "sha256": "6151191bc5710e215e92edd214056313415330105e563c8028b78054539dabae"
+  },
+  "tesseract": {
+    "version": "5.5.3.20260724",
+    "url": "https://github.com/tesseract-ocr/tesseract/releases/download/5.5.3/tesseract-ocr-w64-setup-5.5.3.20260724.exe",
+    "sha256": "bee9e3434bd94fd65387d9be28cd467a41f61b1275383b55b0f59a1331270ae4"
+  },
+  "traineddata": {
+    "revision_note": "Pinned tessdata_fast main revision 87416418657359cb625c412a48b6e1d6d41c29bd (2026-12-09); setup rejects changed files.",
+    "deu": {
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/deu.traineddata",
+      "sha256": "19d219bbb6672c869d20a9636c6816a81eb9a71796cb93ebe0cb1530e2cdb22d"
+    },
+    "eng": {
+      "url": "https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/87416418657359cb625c412a48b6e1d6d41c29bd/eng.traineddata",
+      "sha256": "7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2"
+    }
+  }
+}
