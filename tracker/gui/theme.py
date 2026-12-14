@@ -201,7 +201,7 @@ QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 
 QFrame#themeSegment { background: $surface_alt; border: 1px solid $border; border-radius: 24px; }
 QFrame#themeSegmentIndicator { background: $accent; border: 0; border-radius: 20px; }
-QPushButton#segmentButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 20px; padding: 0; min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px; }
+QPushButton#segmentButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 20px; padding: 0; min-width: 38px; max-width: 38px; min-height: 38px; max-height: 38px; }
 QPushButton#segmentButton:hover { color: $text; background: $surface_hover; }
 QPushButton#segmentButton:checked { color: $accent_ink; background: transparent; font-weight: 900; }
 QPushButton#segmentButton:focus { border: 1px solid $focus; border-radius: 20px; }

@@ -70,7 +70,7 @@ class TestThemeTokens(unittest.TestCase):
                 self.assertIn("QPushButton#headerThemeButton:checked", style)
                 self.assertIn("border-radius: 18px", style)
                 self.assertIn("border-radius: 20px", style)
-                self.assertIn("min-width: 40px; max-width: 40px", style)
+                self.assertIn("min-width: 38px; max-width: 38px", style)
                 self.assertNotIn("QLabel#brandName", style)
                 self.assertNotIn("QLabel#themeTextLabel", style)
                 self.assertIn("QLabel#footerDot[state=", style)

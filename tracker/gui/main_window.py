@@ -870,7 +870,7 @@ class MainWindow(QMainWindow):
             button.setObjectName("segmentButton")
             button.setCheckable(True)
             button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-            button.setFixedSize(40, 40)
+            button.setFixedSize(38, 38)
             button.setIconSize(QSize(20, 20))
             button.setAccessibleName(label)
             button.setToolTip(label)
