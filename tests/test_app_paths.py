@@ -64,12 +64,19 @@ class TestDesktopPaths(unittest.TestCase):
             )
 
             self.assertEqual(config["capture"]["region"], [10, 20, 320, 180])
-            self.assertEqual(config["output"]["csv_path"], str(install / "old-results.csv"))
-            self.assertEqual(
-                config["output"]["xlsx_path"],
-                str(install / "Ergebnisse" / "ergebnisse.xlsx"),
-            )
-            self.assertEqual(config["output"]["log_path"], str(install / "tracker.log"))
+            # Resolve both sides so Windows 8.3 aliases (RUNNER~1) compare
+            # equal to their long-name equivalents (runneradmin).
+            expected_outputs = {
+                "csv_path": install / "old-results.csv",
+                "xlsx_path": install / "Ergebnisse" / "ergebnisse.xlsx",
+                "log_path": install / "tracker.log",
+            }
+            for key, expected_path in expected_outputs.items():
+                with self.subTest(output=key):
+                    self.assertEqual(
+                        Path(config["output"][key]).resolve(),
+                        expected_path.resolve(),
+                    )
             self.assertTrue(config_path.is_file())
 
     def test_existing_user_config_is_preserved(self):
