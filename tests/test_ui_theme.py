@@ -66,6 +66,10 @@ class TestThemeTokens(unittest.TestCase):
                 self.assertIn("QPushButton#primaryButton", style)
                 self.assertIn("QFrame#navIndicator", style)
                 self.assertIn("QFrame#themeSegmentIndicator", style)
+                self.assertIn("QFrame#headerThemeControl", style)
+                self.assertIn("QPushButton#headerThemeButton:checked", style)
+                self.assertNotIn("QLabel#brandName", style)
+                self.assertNotIn("QLabel#themeTextLabel", style)
                 self.assertIn("QLabel#footerDot[state=", style)
                 self.assertIn("QLabel#previewImage[empty=", style)
 

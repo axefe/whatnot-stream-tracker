@@ -49,7 +49,9 @@ class TestDesktopWindow(unittest.TestCase):
                 self.assertEqual(window.status_badge.text(), "Bereit")
                 self.assertEqual(window._font_family, "Nunito")
                 self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.0")
-                self.assertEqual(window.theme_text_label.text(), "Hellmodus")
+                self.assertEqual(window.theme_light_header_button.text(), "")
+                self.assertEqual(window.theme_dark_header_button.text(), "")
+                self.assertTrue(window.theme_dark_header_button.isChecked())
                 self.assertEqual(window.status_badge_frame.property("state"), "ready")
                 self.assertEqual(window.preview_label.property("empty"), "true")
                 self.assertEqual(window.session_time_value.text(), "00:00:00")
@@ -61,6 +63,42 @@ class TestDesktopWindow(unittest.TestCase):
                 self.assertFalse(window.config["capture"]["region"])
                 self.assertEqual(window.update_check_button.text(), "Nach Updates suchen")
                 self.assertIn("automatische Suche deaktiviert", window.update_status_label.text())
+            finally:
+                window.close()
+                self.app.processEvents()
+
+    def test_header_is_clean_centered_and_uses_icon_only_theme_buttons(self):
+        with tempfile.TemporaryDirectory() as temp:
+            window = self.create_window(Path(temp))
+            try:
+                header = window.nav_bar.parentWidget()
+                for width in (900, 1060, 1280):
+                    window.resize(width, window.height())
+                    self.app.processEvents()
+                    self.assertAlmostEqual(
+                        window.nav_bar.geometry().center().x(),
+                        header.rect().center().x(),
+                        delta=1,
+                    )
+                for object_name in ("brandMark", "brandName", "brandSub", "themeIconTile", "themeTextLabel"):
+                    self.assertIsNone(window.findChild(QLabel, object_name), object_name)
+                theme_buttons = (
+                    window.theme_light_header_button,
+                    window.theme_dark_header_button,
+                    window.theme_light_button,
+                    window.theme_dark_button,
+                )
+                for button in theme_buttons:
+                    self.assertEqual(button.text(), "")
+                    self.assertFalse(button.icon().isNull())
+                self.assertEqual(window.theme_light_header_button.accessibleName(), "Hellmodus")
+                self.assertEqual(window.theme_dark_header_button.accessibleName(), "Dunkelmodus")
+                self.assertEqual(window.theme_light_button.accessibleName(), "Hellmodus")
+                self.assertEqual(window.theme_dark_button.accessibleName(), "Dunkelmodus")
+                self.assertEqual(window.theme_light_header_button.toolTip(), "Hellmodus")
+                self.assertEqual(window.theme_dark_header_button.toolTip(), "Dunkelmodus")
+                self.assertEqual(window.theme_light_button.toolTip(), "Hellmodus")
+                self.assertEqual(window.theme_dark_button.toolTip(), "Dunkelmodus")
             finally:
                 window.close()
                 self.app.processEvents()
@@ -81,8 +119,21 @@ class TestDesktopWindow(unittest.TestCase):
                 self.app.processEvents()
                 self.assertEqual(window.theme_name, "light")
                 self.assertTrue(window.theme_light_button.isChecked())
+                self.assertTrue(window.theme_light_header_button.isChecked())
+                self.assertFalse(window.theme_dark_header_button.isChecked())
                 self.assertIn("#8a6500", window.styleSheet())
-                self.assertEqual(window.theme_text_label.text(), "Dunkelmodus")
+                self.assertEqual(window.config["ui"]["theme"], "light")
+
+                window.theme_dark_header_button.click()
+                self.app.processEvents()
+                self.assertEqual(window.theme_name, "dark")
+                self.assertTrue(window.theme_dark_button.isChecked())
+                self.assertTrue(window.theme_dark_header_button.isChecked())
+
+                window.theme_light_button.click()
+                self.app.processEvents()
+                self.assertEqual(window.theme_name, "light")
+                self.assertTrue(window.theme_light_header_button.isChecked())
                 self.assertEqual(window.config["ui"]["theme"], "light")
 
                 window.reduce_motion_checkbox.setChecked(True)

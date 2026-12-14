@@ -79,9 +79,6 @@ _STYLESHEET = Template("""
 QMainWindow, QWidget#appCentral { background: $window; }
 QWidget { color: $text; font-family: \"$font\"; font-size: 14px; }
 QFrame#topBar { background: $header; border-bottom: 1px solid $border; }
-QLabel#brandName { color: $text; font-size: 15px; font-weight: 900; }
-QLabel#brandSub { color: $faint; font-size: 12px; font-weight: 700; }
-
 QFrame#navBar { background: $surface_alt; border: 1px solid $border; border-radius: 16px; }
 QFrame#navIndicator { background: $surface_hover; border: 1px solid $border_strong; border-radius: 12px; }
 QPushButton#navButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 700; }
@@ -95,11 +92,12 @@ QPushButton:pressed { background: $border; }
 QPushButton:focus { border: 2px solid $focus; }
 QPushButton:disabled { color: $faint; background: $surface; border-color: $border; }
 
-QPushButton#themeButton { color: $text; background: $surface_alt; border: 1px solid $border_strong; border-radius: 14px; padding: 4px 12px 4px 6px; min-height: 42px; }
-QPushButton#themeButton:hover { background: $surface_hover; border-color: $border_strong; }
-QPushButton#themeButton:focus { border: 2px solid $focus; }
-QLabel#themeIconTile { background: $accent; border: 0; border-radius: 9px; }
-QLabel#themeTextLabel { color: $text; background: transparent; font-size: 13px; font-weight: 800; }
+QFrame#headerThemeControl { background: $surface_alt; border: 1px solid $border; border-radius: 14px; }
+QPushButton#headerThemeButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 0; min-width: 32px; max-width: 32px; min-height: 32px; max-height: 32px; }
+QPushButton#headerThemeButton:hover { color: $text; background: $surface_hover; border-color: $border; }
+QPushButton#headerThemeButton:checked { color: $accent_ink; background: $accent; border-color: $accent; }
+QPushButton#headerThemeButton:checked:hover { background: $accent_hover; border-color: $accent_hover; }
+QPushButton#headerThemeButton:focus { border: 2px solid $focus; }
 
 QPushButton#primaryButton { color: $accent_ink; background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 $accent_hover, stop:1 $accent); border: 1px solid $accent; border-radius: 14px; padding: 8px 20px; min-height: 50px; font-size: 16px; font-weight: 900; }
 QPushButton#primaryButton:hover { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 $accent_hover, stop:1 $accent_hover); border-color: $accent_hover; margin-top: -1px; }

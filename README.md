@@ -6,6 +6,7 @@ Windows-x64-App zum lokalen Erfassen von Whatnot-Verkäufen. Dieses Quellpaket b
 
 - Drei Bereiche: **Tracken**, **Bildschirm**, **Einstellungen**.
 - Dunkel- und Hell-Theme, Gold-Akzent, abgerundete Flächen und gebündelte Schrift **Nunito** (SIL Open Font License 1.1).
+- Die Kopfzeile bleibt links bewusst frei; die Navigation ist exakt zentriert. Der Sonne/Mond-Schalter ist im Header und unter Darstellung in den Einstellungen icon-only und ohne sichtbare Beschriftung.
 - Die v3-Navigation hat Symbol-Tabs mit gleitender Fläche; Seitenwechsel und Statushinweise blenden kurz ein. „Bewegung reduzieren“ schaltet die Übergänge ab.
 - Tracken: Status, Auswahlstatus, Sitzungsdauer (steht in Pause still), Anzahl gespeicherter Verkäufe, zuletzt gespeicherter Verkauf mit Preis/Sicherheit.
 - Bildschirm: Live-Vorschau mit gestricheltem Leerzustand, Bereichs-Chip und Live-Status; Bereichsauswahl mit Maßanzeige, Eckgriffen, Esc/Enter und Bestätigung. Der Bereich wird auf dem Monitor gewählt, auf dem das Hauptfenster liegt.

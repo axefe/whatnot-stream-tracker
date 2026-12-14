@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFrame,
     QGraphicsOpacityEffect,
+    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -39,7 +40,7 @@ from tracker.gui.region_selector import select_region
 from tracker.gui.formatting import format_duration, format_price
 from tracker.gui.theme import THEMES, build_stylesheet
 from tracker.gui.update_dialog import UpdateDialog
-from tracker.gui.widgets import MotionSwitch, brand_mark_pixmap, icon, icon_pixmap
+from tracker.gui.widgets import MotionSwitch, icon, icon_pixmap
 from tracker.gui.update_launcher import start_update_helper
 from tracker.gui.update_workers import UpdateCheckThread, UpdateDownloadThread
 from tracker.gui.worker import TrackerWorker, pil_to_qimage
@@ -204,31 +205,23 @@ class MainWindow(QMainWindow):
         header = QFrame()
         header.setObjectName("topBar")
         header.setFixedHeight(84)
-        header_layout = QHBoxLayout(header)
+        header_layout = QGridLayout(header)
         header_layout.setContentsMargins(22, 8, 22, 8)
-        header_layout.setSpacing(14)
+        header_layout.setHorizontalSpacing(0)
+        header_layout.setVerticalSpacing(0)
+        header_layout.setColumnMinimumWidth(0, 88)
+        header_layout.setColumnMinimumWidth(2, 88)
+        header_layout.setColumnStretch(0, 1)
+        header_layout.setColumnStretch(2, 1)
 
-        brand = QWidget()
-        brand_layout = QHBoxLayout(brand)
-        brand_layout.setContentsMargins(0, 0, 0, 0)
-        brand_layout.setSpacing(11)
-        self.logo_label = QLabel()
-        self.logo_label.setObjectName("brandMark")
-        self.logo_label.setFixedSize(44, 44)
-        self.logo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        brand_layout.addWidget(self.logo_label)
-        brand_copy = QVBoxLayout()
-        brand_copy.setContentsMargins(0, 0, 0, 0)
-        brand_copy.setSpacing(2)
-        self.brand_name_label = QLabel("Whatnot Stream Tracker")
-        self.brand_name_label.setObjectName("brandName")
-        self.brand_sub_label = QLabel("Verkaufserfassung")
-        self.brand_sub_label.setObjectName("brandSub")
-        brand_copy.addWidget(self.brand_name_label)
-        brand_copy.addWidget(self.brand_sub_label)
-        brand_layout.addLayout(brand_copy)
-        header_layout.addWidget(brand, 0, Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
-        header_layout.addStretch(1)
+        # Keep the left side deliberately empty. Equal outer grid columns make
+        # the navigation center independent of the controls on the right.
+        self.header_left_balance = QWidget()
+        self.header_left_balance.setObjectName("headerLeftBalance")
+        self.header_left_balance.setSizePolicy(
+            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
+        )
+        header_layout.addWidget(self.header_left_balance, 0, 0)
 
         self.nav_bar = QFrame()
         self.nav_bar.setObjectName("navBar")
@@ -256,31 +249,45 @@ class MainWindow(QMainWindow):
             nav_layout.addWidget(button, 1)
             self.nav_buttons.append(button)
         self.nav_buttons[0].setChecked(True)
-        header_layout.addWidget(self.nav_bar, 0, Qt.AlignmentFlag.AlignHCenter)
-        header_layout.addStretch(1)
+        header_layout.addWidget(self.nav_bar, 0, 1, Qt.AlignmentFlag.AlignCenter)
 
-        self.theme_button = QPushButton()
-        self.theme_button.setObjectName("themeButton")
-        self.theme_button.setFixedHeight(44)
-        self.theme_button.setMinimumWidth(148)
-        self.theme_button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.theme_button.setText("")
-        self.theme_button.setAccessibleName("Hellmodus aktivieren")
-        theme_button_layout = QHBoxLayout(self.theme_button)
-        theme_button_layout.setContentsMargins(7, 5, 12, 5)
-        theme_button_layout.setSpacing(9)
-        self.theme_icon_label = QLabel()
-        self.theme_icon_label.setObjectName("themeIconTile")
-        self.theme_icon_label.setFixedSize(28, 28)
-        self.theme_icon_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self.theme_icon_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        self.theme_text_label = QLabel("Hellmodus")
-        self.theme_text_label.setObjectName("themeTextLabel")
-        self.theme_text_label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
-        theme_button_layout.addWidget(self.theme_icon_label)
-        theme_button_layout.addWidget(self.theme_text_label, 1)
-        self.theme_button.clicked.connect(self._toggle_theme)
-        header_layout.addWidget(self.theme_button, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        # Icon-only, mutually exclusive theme choices: the sun is light mode,
+        # the moon is dark mode. Tooltips and accessible names keep the control
+        # understandable without adding visible labels to the header.
+        self.header_theme_control = QFrame()
+        self.header_theme_control.setObjectName("headerThemeControl")
+        self.header_theme_control.setFixedSize(88, 44)
+        theme_button_layout = QHBoxLayout(self.header_theme_control)
+        theme_button_layout.setContentsMargins(5, 5, 5, 5)
+        theme_button_layout.setSpacing(4)
+        self.header_theme_group = QButtonGroup(self)
+        self.header_theme_group.setExclusive(True)
+        self.theme_light_header_button = QPushButton()
+        self.theme_dark_header_button = QPushButton()
+        for button, name, label in (
+            (self.theme_light_header_button, "light", "Hellmodus"),
+            (self.theme_dark_header_button, "dark", "Dunkelmodus"),
+        ):
+            button.setObjectName("headerThemeButton")
+            button.setCheckable(True)
+            button.setFixedSize(32, 32)
+            button.setIconSize(QSize(18, 18))
+            button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+            button.setAccessibleName(label)
+            button.setToolTip(label)
+            self.header_theme_group.addButton(button)
+            button.clicked.connect(lambda _checked=False, value=name: self._set_theme(value))
+            theme_button_layout.addWidget(button)
+        theme_button_layout.insertStretch(0, 1)
+        theme_button_layout.addStretch(1)
+        self.theme_light_header_button.setChecked(self.theme_name == "light")
+        self.theme_dark_header_button.setChecked(self.theme_name == "dark")
+        header_layout.addWidget(
+            self.header_theme_control,
+            0,
+            2,
+            Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
+        )
         root.addWidget(header)
 
         self.stack = QStackedWidget()
@@ -819,28 +826,34 @@ class MainWindow(QMainWindow):
         theme_control.setObjectName("themeSegment")
         theme_control.setFixedHeight(44)
         theme_layout = QHBoxLayout(theme_control)
-        theme_layout.setContentsMargins(4, 4, 4, 4)
+        theme_layout.setContentsMargins(3, 3, 3, 3)
         theme_layout.setSpacing(2)
         self.theme_indicator = QFrame(theme_control)
         self.theme_indicator.setObjectName("themeSegmentIndicator")
         self.theme_indicator.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
         self.theme_indicator.lower()
-        self.theme_dark_button = QPushButton("Dunkel")
-        self.theme_light_button = QPushButton("Hell")
+        self.theme_light_button = QPushButton()
+        self.theme_dark_button = QPushButton()
         self._theme_group = QButtonGroup(self)
         self._theme_group.setExclusive(True)
-        for button, name in ((self.theme_dark_button, "dark"), (self.theme_light_button, "light")):
+        for button, name, label in (
+            (self.theme_light_button, "light", "Hellmodus"),
+            (self.theme_dark_button, "dark", "Dunkelmodus"),
+        ):
             button.setObjectName("segmentButton")
             button.setCheckable(True)
             button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-            button.setMinimumWidth(84)
+            button.setFixedSize(52, 36)
+            button.setIconSize(QSize(18, 18))
+            button.setAccessibleName(label)
+            button.setToolTip(label)
             self._theme_group.addButton(button)
             button.clicked.connect(lambda _checked=False, value=name: self._set_theme(value))
             theme_layout.addWidget(button, 1)
         self.theme_dark_button.setChecked(self.theme_name == "dark")
         self.theme_light_button.setChecked(self.theme_name == "light")
         self._add_settings_row(
-            appearance_layout, "Design", "Zwischen Dunkel- und Hellmodus wechseln.", theme_control
+            appearance_layout, "Design", "Zwischen den Darstellungen wechseln.", theme_control
         )
 
         motion_control = QWidget()
@@ -949,16 +962,20 @@ class MainWindow(QMainWindow):
         ink = tokens["accent_ink"]
         muted = tokens["muted"]
         text = tokens["text"]
-        self.logo_label.setPixmap(brand_mark_pixmap(tokens["accent"], tokens["accent_hover"], ink))
         for index, button in enumerate(self.nav_buttons):
             icon_name = ("target", "monitor", "sliders")[index]
             button.setIcon(icon(icon_name, tokens["accent_text"] if button.isChecked() else muted, 20))
-        self.theme_icon_label.setPixmap(
-            icon_pixmap("sun" if self.theme_name == "dark" else "moon", ink, 17)
+        self.theme_light_header_button.setIcon(
+            icon("sun", ink if self.theme_name == "light" else muted, 18)
         )
-        self.theme_text_label.setText("Hellmodus" if self.theme_name == "dark" else "Dunkelmodus")
-        self.theme_button.setAccessibleName(
-            "Hellmodus aktivieren" if self.theme_name == "dark" else "Dunkelmodus aktivieren"
+        self.theme_dark_header_button.setIcon(
+            icon("moon", ink if self.theme_name == "dark" else muted, 18)
+        )
+        self.theme_light_button.setIcon(
+            icon("sun", ink if self.theme_name == "light" else muted, 18)
+        )
+        self.theme_dark_button.setIcon(
+            icon("moon", ink if self.theme_name == "dark" else muted, 18)
         )
         self.start_button.setIcon(icon("play", ink, 20))
         self.pause_button.setIcon(icon("play" if self._tracking_state == "paused" else "pause", text, 19))
@@ -1093,12 +1110,11 @@ class MainWindow(QMainWindow):
         self.setStyleSheet(build_stylesheet(self.theme_name, self._font_family))
         self.theme_dark_button.setChecked(self.theme_name == "dark")
         self.theme_light_button.setChecked(self.theme_name == "light")
+        self.theme_dark_header_button.setChecked(self.theme_name == "dark")
+        self.theme_light_header_button.setChecked(self.theme_name == "light")
         self._refresh_icons()
         self._animate_nav_indicator(self._active_page, initial=self.nav_indicator.geometry().isNull())
         self._animate_theme_indicator(initial=self.theme_indicator.geometry().isNull())
-
-    def _toggle_theme(self) -> None:
-        self._set_theme("light" if self.theme_name == "dark" else "dark")
 
     def _set_theme(self, name: str) -> None:
         if name not in THEMES:
