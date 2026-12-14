@@ -1,0 +1,3 @@
+Update-Feed aktiviert: Die App kann stabile, öffentliche Windows-x64-Releases über GitHub prüfen.
+Updates werden nur nach ausdrücklicher Bestätigung installiert und vor dem Start über HTTPS, Dateigröße, MZ-Dateikopf und SHA-256 geprüft.
+Nutzer der Version 1.4.0 müssen 1.4.1 einmal manuell installieren. Danach kann die App zukünftige Updates erkennen und herunterladen.

@@ -19,18 +19,18 @@ class TestUpdateDialog(unittest.TestCase):
 
     def make_dialog(self):
         release = ReleaseInfo(
-            version="1.4.1",
-            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.1-Setup.exe",
+            version="1.4.2",
+            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.2-Setup.exe",
             sha256="a" * 64,
             release_notes="Schnellere Update-Prüfung",
         )
-        return UpdateDialog(release, "1.4.0")
+        return UpdateDialog(release, "1.4.1")
 
     def test_update_prompt_shows_release_and_explicit_install_button(self):
         dialog = self.make_dialog()
         try:
-            self.assertIn("1.4.1", dialog.title_label.text())
-            self.assertIn("1.4.0", dialog.version_label.text())
+            self.assertIn("1.4.2", dialog.title_label.text())
+            self.assertIn("1.4.1", dialog.version_label.text())
             self.assertEqual(dialog.install_button.text(), "Jetzt aktualisieren")
             self.assertEqual(dialog.notes_edit.toPlainText(), "Schnellere Update-Prüfung")
         finally:

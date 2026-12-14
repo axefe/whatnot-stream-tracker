@@ -49,8 +49,8 @@ def manifest_bytes(**overrides) -> bytes:
         "product": PRODUCT_ID,
         "channel": "stable",
         "platform": "windows-x64",
-        "version": "1.4.1",
-        "setup_url": "https://updates.example.test/Whatnot-Stream-Tracker-v1.4.1-Setup.exe",
+        "version": "1.4.2",
+        "setup_url": "https://updates.example.test/Whatnot-Stream-Tracker-v1.4.2-Setup.exe",
         "sha256": "a" * 64,
         "release_notes": "Fehlerbehebungen",
     }
@@ -66,15 +66,15 @@ class TestVersionAndManifest(unittest.TestCase):
                 parse_version(invalid)
 
     def test_only_newer_matching_stable_windows_release_is_returned(self):
-        release = parse_update_manifest(manifest_bytes(), "1.4.0")
+        release = parse_update_manifest(manifest_bytes(), "1.4.1")
         self.assertEqual(release, ReleaseInfo(
-            version="1.4.1",
-            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.1-Setup.exe",
+            version="1.4.2",
+            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.2-Setup.exe",
             sha256="a" * 64,
             release_notes="Fehlerbehebungen",
         ))
-        self.assertIsNone(parse_update_manifest(manifest_bytes(), "1.4.1"))
-        self.assertIsNone(parse_update_manifest(manifest_bytes(version="1.3.9"), "1.4.0"))
+        self.assertIsNone(parse_update_manifest(manifest_bytes(), "1.4.2"))
+        self.assertIsNone(parse_update_manifest(manifest_bytes(version="1.3.9"), "1.4.1"))
 
     def test_invalid_product_channel_platform_url_or_checksum_is_rejected(self):
         bad_values = (
@@ -88,23 +88,23 @@ class TestVersionAndManifest(unittest.TestCase):
         )
         for changes in bad_values:
             with self.subTest(changes=changes), self.assertRaises(UpdateError):
-                parse_update_manifest(manifest_bytes(**changes), "1.4.0")
+                parse_update_manifest(manifest_bytes(**changes), "1.4.1")
 
     def test_notes_are_bounded_and_parsed_as_plain_text_data(self):
-        release = parse_update_manifest(manifest_bytes(release_notes="x" * 5000), "1.4.0")
+        release = parse_update_manifest(manifest_bytes(release_notes="x" * 5000), "1.4.1")
         self.assertEqual(len(release.release_notes), 4000)
 
     def test_fetch_requires_https_and_accepts_a_valid_feed(self):
         with self.assertRaises(UpdateError):
-            fetch_latest_release("http://updates.example.test/latest.json", "1.4.0")
+            fetch_latest_release("http://updates.example.test/latest.json", "1.4.1")
         response = FakeResponse(
             manifest_bytes(),
             "https://updates.example.test/latest.json",
         )
         with patch("tracker.update_service.urllib.request.urlopen", return_value=response):
-            release = fetch_latest_release("https://updates.example.test/latest.json", "1.4.0")
+            release = fetch_latest_release("https://updates.example.test/latest.json", "1.4.1")
         self.assertIsNotNone(release)
-        self.assertEqual(release.version, "1.4.1")
+        self.assertEqual(release.version, "1.4.2")
 
     def test_https_downgrade_redirect_is_rejected(self):
         response = FakeResponse(
@@ -113,15 +113,15 @@ class TestVersionAndManifest(unittest.TestCase):
         )
         with patch("tracker.update_service.urllib.request.urlopen", return_value=response):
             with self.assertRaises(UpdateError):
-                fetch_latest_release("https://updates.example.test/latest.json", "1.4.0")
+                fetch_latest_release("https://updates.example.test/latest.json", "1.4.1")
 
 
 class TestInstallerDownload(unittest.TestCase):
     def setUp(self):
         self.payload = b"MZ" + b"test-installer" * 8
         self.release = ReleaseInfo(
-            version="1.4.1",
-            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.1-Setup.exe",
+            version="1.4.2",
+            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.2-Setup.exe",
             sha256=hashlib.sha256(self.payload).hexdigest(),
             release_notes="Test",
         )

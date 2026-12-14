@@ -48,7 +48,7 @@ class TestDesktopWindow(unittest.TestCase):
                 ])
                 self.assertEqual(window.status_badge.text(), "Bereit")
                 self.assertEqual(window._font_family, "Nunito")
-                self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.0")
+                self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.1")
                 self.assertEqual(window.theme_light_header_button.text(), "")
                 self.assertEqual(window.theme_dark_header_button.text(), "")
                 self.assertTrue(window.theme_dark_header_button.isChecked())
@@ -62,7 +62,7 @@ class TestDesktopWindow(unittest.TestCase):
                 self.assertIn("Bereich auswählen", window.start_button.text() + window.choose_area_button.text())
                 self.assertFalse(window.config["capture"]["region"])
                 self.assertEqual(window.update_check_button.text(), "Nach Updates suchen")
-                self.assertIn("automatische Suche deaktiviert", window.update_status_label.text())
+                self.assertIn("Updatesuche beim Programmstart aktiviert.", window.update_status_label.text())
             finally:
                 window.close()
                 self.app.processEvents()

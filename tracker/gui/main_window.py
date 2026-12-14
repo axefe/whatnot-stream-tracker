@@ -1,4 +1,4 @@
-"""Desktop window for the Whatnot Stream Tracker (UI/UX-Konzept v3, Release v1.4.0)."""
+"""Desktop window for the Whatnot Stream Tracker (UI/UX-Konzept v3, Release v1.4.1)."""
 from __future__ import annotations
 
 import copy
@@ -47,7 +47,7 @@ from tracker.gui.worker import TrackerWorker, pil_to_qimage
 from tracker.update_config import AUTO_CHECK_DELAY_MS, UPDATE_CHANNEL, UPDATE_MANIFEST_URL
 from tracker.update_service import ReleaseInfo
 
-APP_VERSION = "1.4.0"
+APP_VERSION = "1.4.1"
 
 ANNOUNCE_MS = 4000  # footer message stays visible this long
 NAV_SLIDE_MS = 180  # navigation pill slides to the active tab
