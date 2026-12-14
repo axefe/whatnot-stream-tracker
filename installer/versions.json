@@ -1,5 +1,5 @@
 {
-  "setup_version": "1.4.2",
+  "setup_version": "1.4.3",
   "target_architecture": "x64",
   "python": {
     "version": "3.14.11",

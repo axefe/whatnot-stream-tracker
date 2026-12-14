@@ -1,4 +1,4 @@
-"""Desktop window for the Whatnot Stream Tracker (UI/UX-Konzept v3, Release v1.4.2)."""
+"""Desktop window for the Whatnot Stream Tracker (UI/UX-Konzept v3, Release v1.4.3)."""
 from __future__ import annotations
 
 import copy
@@ -46,7 +46,7 @@ from tracker.gui.worker import TrackerWorker, pil_to_qimage
 from tracker.update_config import AUTO_CHECK_DELAY_MS, UPDATE_CHANNEL, UPDATE_MANIFEST_URL
 from tracker.update_service import ReleaseInfo
 
-APP_VERSION = "1.4.2"
+APP_VERSION = "1.4.3"
 
 ANNOUNCE_MS = 4000  # footer message stays visible this long
 NAV_SLIDE_MS = 180  # navigation pill slides to the active tab
@@ -269,6 +269,8 @@ class MainWindow(QMainWindow):
             button.setAutoExclusive(True)
             button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             button.setMinimumWidth(108)
+            # Keep the focus outline inside the 50 px navigation pill.
+            button.setFixedHeight(38)
             button.setIconSize(QSize(18, 18))
             button.setProperty("iconName", icon_name)
             button.clicked.connect(lambda _checked=False, page=index: self._show_page(page))

@@ -49,7 +49,7 @@ class TestDesktopWindow(unittest.TestCase):
                 ])
                 self.assertEqual(window.status_badge.text(), "Bereit")
                 self.assertEqual(window._font_family, "Nunito")
-                self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.2")
+                self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.3")
                 self.assertEqual(window.theme_light_header_button.text(), "")
                 self.assertEqual(window.theme_dark_header_button.text(), "")
                 self.assertTrue(window.theme_dark_header_button.isChecked())
@@ -81,6 +81,14 @@ class TestDesktopWindow(unittest.TestCase):
                         header.rect().center().x(),
                         delta=1,
                     )
+                    # No navigation tab/focus ring may spill past the pill's
+                    # 4 px inner layout margin or become clipped at its edge.
+                    for button in window.nav_buttons:
+                        self.assertEqual(button.height(), 38)
+                        self.assertGreaterEqual(button.geometry().top(), 4)
+                        self.assertLessEqual(
+                            button.geometry().bottom(), window.nav_bar.height() - 5
+                        )
                     self.assertLessEqual(
                         window.header_theme_control.x() + window.header_theme_control.width(),
                         header.width() - 22,

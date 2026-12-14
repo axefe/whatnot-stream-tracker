@@ -81,7 +81,7 @@ QWidget { color: $text; font-family: \"$font\"; font-size: 14px; }
 QFrame#topBar { background: $header; border-bottom: 1px solid $border; }
 QFrame#navBar { background: $surface_alt; border: 1px solid $border; border-radius: 16px; }
 QFrame#navIndicator { background: $surface_hover; border: 1px solid $border_strong; border-radius: 12px; }
-QPushButton#navButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 6px 12px; min-height: 36px; font-size: 13px; font-weight: 700; }
+QPushButton#navButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 0 12px; min-height: 36px; max-height: 38px; font-size: 13px; font-weight: 700; }
 QPushButton#navButton:hover { color: $text; background: $surface_hover; border-color: transparent; }
 QPushButton#navButton:checked { color: $text; background: transparent; font-weight: 900; }
 QPushButton#navButton:focus { border: 1px solid $focus; }

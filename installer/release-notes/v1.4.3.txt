@@ -1,0 +1,7 @@
+Whatnot Stream Tracker v1.4.3
+
+- Behebt die abgeschnittene untere Kontur der aktiven Navigationsregisterkarte. Tabs passen jetzt vollständig in die Navigationsleiste.
+- Die Navigation bleibt beim Ändern der Fensterbreite exakt in der Fenstermitte.
+- Sonne-/Mond-Schalter, Darstellungseinstellungen, Tracking, OCR und Export bleiben unverändert.
+
+Nutzer von v1.4.2 können dieses Update über die Update-Funktion der App laden. Nutzer von v1.4.0 müssen wegen der damals fehlenden Feed-Adresse mindestens v1.4.1 einmal manuell installieren.
