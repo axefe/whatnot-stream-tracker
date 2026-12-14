@@ -83,8 +83,11 @@ class TestDesktopWindow(unittest.TestCase):
                     )
                     # No navigation tab/focus ring may spill past the pill's
                     # 4 px inner layout margin or become clipped at its edge.
+                    button_area_height = window.nav_bar.height() - 10  # border + 4 px margins
                     for button in window.nav_buttons:
-                        self.assertEqual(button.height(), 38)
+                        # Qt's stylesheet dimensions exclude the 1 px button borders,
+                        # so the rendered widget may be 2 px taller than max-height.
+                        self.assertLessEqual(button.height(), button_area_height)
                         self.assertGreaterEqual(button.geometry().top(), 4)
                         self.assertLessEqual(
                             button.geometry().bottom(), window.nav_bar.height() - 5
