@@ -1,8 +1,8 @@
-# Whatnot Stream Tracker Desktop-Setup v1.4.1
+# Whatnot Stream Tracker Desktop-Setup v1.4.2
 
 ## Ziel
 
-Eigenständiges Windows-x64-Setup für den Whatnot Stream Tracker mit UI nach Konzept v3. Das Setup enthält die Desktop-App, PySide6 und Tesseract samt deutschen und englischen OCR-Sprachmodellen. v1.4.1 aktiviert den öffentlichen stabilen Update-Feed; Nutzer von v1.4.0 müssen diese Version einmalig manuell installieren.
+Eigenständiges Windows-x64-Setup für den Whatnot Stream Tracker mit UI nach Konzept v3. Das Setup enthält die Desktop-App, PySide6 und Tesseract samt deutschen und englischen OCR-Sprachmodellen. v1.4.2 hält die Kopfzeile auf kleineren/skalierten Bildschirmen im verfügbaren Bereich und zeigt die Theme-Schalter als runde Icons. v1.4.1 aktivierte den öffentlichen Update-Feed; Nutzer von v1.4.0 müssen mindestens v1.4.1 einmalig manuell installieren.
 
 ## Öffentlicher Update-Feed
 
@@ -34,7 +34,7 @@ Das Skript findet eine passende Python-3.14.11-x64-Installation oder lädt den o
 Ergebnis:
 
 ```text
-dist\Whatnot-Stream-Tracker-v1.4.1-Setup.exe
+dist\Whatnot-Stream-Tracker-v1.4.2-Setup.exe
 ```
 
 ## CI und dauerhafte Release-Veröffentlichung
@@ -47,15 +47,15 @@ dist\Whatnot-Stream-Tracker-v1.4.1-Setup.exe
 Vor jedem Release müssen `APP_VERSION`, `setup_version`, Inno-Produktversion, Buildskript-Version und der Tag übereinstimmen. Lege außerdem die Klartext-Release-Notizen unter `installer/release-notes/vX.Y.Z.txt` ab. Erst der bewusste Push des passenden Tags löst die öffentliche Veröffentlichung aus:
 
 ```powershell
-git tag v1.4.1
-git push origin v1.4.1
+git tag v1.4.2
+git push origin v1.4.2
 ```
 
-Dieser Quellcode-Stand erstellt oder pusht selbst **keinen** Release-Tag. Der v1.4.1-Release ist erst für Nutzer verfügbar, nachdem der Windows-Workflow erfolgreich gelaufen ist und die Assets angehängt hat.
+Dieser Quellcode-Stand erstellt oder pusht selbst **keinen** Release-Tag. Der v1.4.2-Release ist erst für Nutzer verfügbar, nachdem der Windows-Workflow erfolgreich gelaufen ist und die Assets angehängt hat.
 
 ## Bekannte Grenzen
 
 - Windows 10 1809 oder neuer, x64.
 - Das Setup ist nicht code-signiert; Windows SmartScreen kann eine Warnung zeigen.
 - SHA-256 vergleicht den Download mit dem HTTPS-Manifest, ersetzt aber keine Authenticode-Signatur.
-- `installer\\build.ps1` und `installer\\Setup.iss` sind Altdateien für das v1.0-Online-Setup. Für v1.4.1 nur `installer\\build_desktop.ps1` verwenden.
+- `installer\\build.ps1` und `installer\\Setup.iss` sind Altdateien für das v1.0-Online-Setup. Für aktuelle Desktop-Releases nur `installer\\build_desktop.ps1` verwenden.

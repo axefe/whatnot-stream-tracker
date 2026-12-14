@@ -93,7 +93,7 @@ QPushButton:focus { border: 2px solid $focus; }
 QPushButton:disabled { color: $faint; background: $surface; border-color: $border; }
 
 QFrame#headerThemeControl { background: $surface_alt; border: 1px solid $border; border-radius: 14px; }
-QPushButton#headerThemeButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 9px; padding: 0; min-width: 32px; max-width: 32px; min-height: 32px; max-height: 32px; }
+QPushButton#headerThemeButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 18px; padding: 0; min-width: 36px; max-width: 36px; min-height: 36px; max-height: 36px; }
 QPushButton#headerThemeButton:hover { color: $text; background: $surface_hover; border-color: $border; }
 QPushButton#headerThemeButton:checked { color: $accent_ink; background: $accent; border-color: $accent; }
 QPushButton#headerThemeButton:checked:hover { background: $accent_hover; border-color: $accent_hover; }
@@ -199,12 +199,12 @@ QScrollBar:vertical { width: 10px; background: transparent; margin: 3px; }
 QScrollBar::handle:vertical { min-height: 24px; background: $border_strong; border-radius: 4px; }
 QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height: 0; }
 
-QFrame#themeSegment { background: $surface_alt; border: 1px solid $border; border-radius: 13px; }
-QFrame#themeSegmentIndicator { background: $accent; border: 0; border-radius: 10px; }
-QPushButton#segmentButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 10px; padding: 6px 16px; min-height: 34px; }
+QFrame#themeSegment { background: $surface_alt; border: 1px solid $border; border-radius: 24px; }
+QFrame#themeSegmentIndicator { background: $accent; border: 0; border-radius: 20px; }
+QPushButton#segmentButton { color: $muted; background: transparent; border: 1px solid transparent; border-radius: 20px; padding: 0; min-width: 40px; max-width: 40px; min-height: 40px; max-height: 40px; }
 QPushButton#segmentButton:hover { color: $text; background: $surface_hover; }
 QPushButton#segmentButton:checked { color: $accent_ink; background: transparent; font-weight: 900; }
-QPushButton#segmentButton:focus { border: 1px solid $focus; }
+QPushButton#segmentButton:focus { border: 1px solid $focus; border-radius: 20px; }
 
 QLabel#updatesStatus { color: $muted; font-size: 12px; }
 QPushButton#updateCheckButton { min-width: 176px; }

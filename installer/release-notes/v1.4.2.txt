@@ -1,0 +1,8 @@
+Whatnot Stream Tracker v1.4.2
+
+- Korrigiert die Startgröße und Position des Fensters: Es passt jetzt in den verfügbaren Bildschirmbereich und wird auf kleineren oder skalierten Displays nicht mehr seitlich abgeschnitten.
+- Die Navigation wird mit gleich großen linken und rechten Ankern exakt in der Mitte ausgerichtet.
+- Sonne und Mond sind in Kopfzeile und Einstellungen vollständige, runde Icon-Schalter ohne abgeschnittene Kanten.
+- Tracking, OCR, Ausgabeordner, CSV-/XLSX-Formate und gespeicherte Einstellungen bleiben unverändert.
+
+Nutzer von v1.4.1 können dieses Update über die Update-Funktion der App laden. Nutzer von v1.4.0 müssen wegen der damals fehlenden Feed-Adresse mindestens v1.4.1 einmal manuell installieren.

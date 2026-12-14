@@ -1,4 +1,4 @@
-"""Display-free checks for the v1.4.1 design tokens and GUI helpers."""
+"""Display-free checks for the v1.4.2 design tokens and GUI helpers."""
 import re
 import unittest
 from pathlib import Path
@@ -68,6 +68,9 @@ class TestThemeTokens(unittest.TestCase):
                 self.assertIn("QFrame#themeSegmentIndicator", style)
                 self.assertIn("QFrame#headerThemeControl", style)
                 self.assertIn("QPushButton#headerThemeButton:checked", style)
+                self.assertIn("border-radius: 18px", style)
+                self.assertIn("border-radius: 20px", style)
+                self.assertIn("min-width: 40px; max-width: 40px", style)
                 self.assertNotIn("QLabel#brandName", style)
                 self.assertNotIn("QLabel#themeTextLabel", style)
                 self.assertIn("QLabel#footerDot[state=", style)
@@ -89,11 +92,11 @@ class TestV3PackagingAssets(unittest.TestCase):
         self.assertIn('"Nunito-Variable.ttf"', spec)
         self.assertIn('"OFL-Nunito.txt"', spec)
 
-    def test_product_version_is_141_and_ui_is_v3(self):
+    def test_product_version_is_142_and_ui_is_v3(self):
         root = Path(__file__).resolve().parents[1]
         main = (root / "tracker" / "gui" / "main_window.py").read_text(encoding="utf-8")
         readme = (root / "README.md").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.4.1"', main)
+        self.assertIn('APP_VERSION = "1.4.2"', main)
         self.assertIn("UI/UX-Konzept v3", readme)
 
 

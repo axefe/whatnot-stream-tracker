@@ -1,6 +1,6 @@
-# Whatnot Stream Tracker v1.4.1
+# Whatnot Stream Tracker v1.4.2
 
-Windows-x64-App zum lokalen Erfassen von Whatnot-Verkäufen. v1.4.1 ist die Folgeversion zu v1.4.0 und aktiviert den öffentlichen Update-Feed. Die Benutzeroberfläche bleibt beim UI/UX-Konzept v3; Tracking-, OCR- und Exportlogik werden nicht geändert.
+Windows-x64-App zum lokalen Erfassen von Whatnot-Verkäufen. v1.4.2 behebt die Bildschirm-Anpassung der Kopfzeile: Die Navigation bleibt exakt mittig, und die runden Sonne-/Mond-Schalter werden vollständig angezeigt. v1.4.1 hat den öffentlichen Update-Feed aktiviert. Die Oberfläche folgt weiterhin dem UI/UX-Konzept v3; Tracking-, OCR- und Exportlogik bleiben unverändert.
 
 ## Oberfläche und Funktionen
 
@@ -20,15 +20,15 @@ Windows-x64-App zum lokalen Erfassen von Whatnot-Verkäufen. v1.4.1 ist die Folg
 - Vor dem Start werden HTTPS, Dateigröße, MZ-Dateikopf und SHA-256 geprüft. Ein abgebrochener oder fehlerhafter Download wird nicht installiert.
 - GitHub-Releases müssen die versionierte Setup-Datei und `latest.json` als dauerhafte Assets enthalten. Der Windows-Workflow erstellt das Manifest mit SHA-256 und veröffentlicht beide Assets automatisch, wenn ein passender Versions-Tag `vX.Y.Z` gepusht wird.
 - Ein Push auf `main` baut und testet die App auf einem Windows-Runner und stellt das Setup als kurzlebiges Actions-Artefakt (7 Tage) bereit; er erstellt **keinen** öffentlichen Release.
-- **Einmaliger Umstieg:** v1.4.0 hat eine leere Feed-URL und kann sich nicht selbst finden. Daher muss v1.4.1 zuerst einmal manuell installiert werden. Ab v1.4.1 kann die App zukünftige stabile Updates finden und herunterladen.
+- **Einmaliger Umstieg:** v1.4.0 hat eine leere Feed-URL und kann sich nicht selbst finden. Daher muss mindestens v1.4.1 einmal manuell installiert werden. v1.4.1-Nutzer erhalten v1.4.2 über die Update-Funktion; ab dann findet die App zukünftige stabile Updates selbst.
 
 ### Einen Release veröffentlichen
 
 Die Versionsnummer in `installer/versions.json`, `tracker/gui/main_window.py`, `installer/build-assets/desktop.iss` und `installer/build_desktop.ps1` muss übereinstimmen. Für jeden Tag muss außerdem `installer/release-notes/vX.Y.Z.txt` vorhanden sein. Nach grünem Windows-CI wird der passende Tag gepusht; nur dann wird ein öffentlicher GitHub-Release erstellt:
 
 ```powershell
-git tag v1.4.1
-git push origin v1.4.1
+git tag v1.4.2
+git push origin v1.4.2
 ```
 
 Der Tag muss exakt zur `setup_version` passen. Der Workflow testet und baut Windows x64, erstellt `latest.json` aus der fertigen Setup-Datei und deren SHA-256 und veröffentlicht Setup plus Manifest als Release-Assets. **Dieser Tag/Release wird nicht durch diese Quellcodeänderung erzeugt.**
@@ -54,7 +54,7 @@ Im entpackten Projektordner:
 Das Skript führt die Tests aus, baut die App mit PyInstaller und kompiliert das eigenständige Setup. Das erwartete Ergebnis ist:
 
 ```text
-dist\Whatnot-Stream-Tracker-v1.4.1-Setup.exe
+dist\Whatnot-Stream-Tracker-v1.4.2-Setup.exe
 ```
 
 Auf GitHub kann stattdessen der Windows-Workflow den Build übernehmen. Wenn ein lokaler Test wegen fehlender Linux-/Qt-Bibliotheken nicht startet, ist das kein Ersatz für die Windows-CI-Abnahme.

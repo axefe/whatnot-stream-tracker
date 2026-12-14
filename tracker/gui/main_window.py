@@ -1,4 +1,4 @@
-"""Desktop window for the Whatnot Stream Tracker (UI/UX-Konzept v3, Release v1.4.1)."""
+"""Desktop window for the Whatnot Stream Tracker (UI/UX-Konzept v3, Release v1.4.2)."""
 from __future__ import annotations
 
 import copy
@@ -17,7 +17,6 @@ from PySide6.QtWidgets import (
     QFileDialog,
     QFrame,
     QGraphicsOpacityEffect,
-    QGridLayout,
     QHBoxLayout,
     QLabel,
     QLineEdit,
@@ -47,7 +46,7 @@ from tracker.gui.worker import TrackerWorker, pil_to_qimage
 from tracker.update_config import AUTO_CHECK_DELAY_MS, UPDATE_CHANNEL, UPDATE_MANIFEST_URL
 from tracker.update_service import ReleaseInfo
 
-APP_VERSION = "1.4.1"
+APP_VERSION = "1.4.2"
 
 ANNOUNCE_MS = 4000  # footer message stays visible this long
 NAV_SLIDE_MS = 180  # navigation pill slides to the active tab
@@ -111,8 +110,6 @@ class MainWindow(QMainWindow):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setWindowTitle("Whatnot Stream Tracker")
-        self.setMinimumSize(QSize(900, 680))
-        self.resize(1060, 760)
 
         self.config_path, self.config = initialize_user_config()
         self.config.setdefault("ui", {})
@@ -168,6 +165,7 @@ class MainWindow(QMainWindow):
             self.setWindowIcon(QIcon(str(icon_path)))
 
         self._build_ui()
+        self._fit_initial_window_geometry()
         self._preview_timer = QTimer(self)
         self._preview_timer.setInterval(1400)
         self._preview_timer.timeout.connect(self._capture_idle_preview)
@@ -182,6 +180,41 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(AUTO_CHECK_DELAY_MS, self._check_updates_automatically)
         else:
             self.update_status_label.setText("Update-Quelle nicht konfiguriert; automatische Suche deaktiviert.")
+
+    def _fit_initial_window_geometry(self) -> None:
+        """Keep the initial window inside the usable screen area.
+
+        The previous fixed 1060 px default was wider than some Windows
+        desktops at scaled resolutions, leaving the theme switch off-screen
+        and making the centered navigation look offset in screenshots.
+        """
+        screen = QApplication.primaryScreen()
+        if screen is None:
+            self.setMinimumSize(QSize(900, 680))
+            self.resize(1060, 760)
+            return
+
+        available = screen.availableGeometry()
+        if available.width() <= 0 or available.height() <= 0:
+            self.setMinimumSize(QSize(900, 680))
+            self.resize(1060, 760)
+            return
+
+        edge_margin = 24
+        usable_width = max(1, available.width() - edge_margin * 2)
+        usable_height = max(1, available.height() - edge_margin * 2)
+        minimum_width = min(900, usable_width)
+        minimum_height = min(680, usable_height)
+        width = max(minimum_width, min(1060, usable_width))
+        height = max(minimum_height, min(760, usable_height))
+
+        self.setMinimumSize(QSize(minimum_width, minimum_height))
+        self.resize(width, height)
+        frame = self.frameGeometry()
+        self.move(
+            available.x() + max(0, (available.width() - frame.width()) // 2),
+            available.y() + max(0, (available.height() - frame.height()) // 2),
+        )
 
     def _load_font(self) -> None:
         font_path = resource_path("assets/fonts/Nunito-Variable.ttf")
@@ -205,28 +238,21 @@ class MainWindow(QMainWindow):
         header = QFrame()
         header.setObjectName("topBar")
         header.setFixedHeight(84)
-        header_layout = QGridLayout(header)
+        header_layout = QHBoxLayout(header)
         header_layout.setContentsMargins(22, 8, 22, 8)
-        header_layout.setHorizontalSpacing(0)
-        header_layout.setVerticalSpacing(0)
-        header_layout.setColumnMinimumWidth(0, 88)
-        header_layout.setColumnMinimumWidth(2, 88)
-        header_layout.setColumnStretch(0, 1)
-        header_layout.setColumnStretch(2, 1)
+        header_layout.setSpacing(0)
 
-        # Keep the left side deliberately empty. Equal outer grid columns make
-        # the navigation center independent of the controls on the right.
+        # Keep the left side deliberately empty. Matching fixed side anchors and
+        # equal stretches keep navigation centered independently of the controls.
         self.header_left_balance = QWidget()
         self.header_left_balance.setObjectName("headerLeftBalance")
-        self.header_left_balance.setSizePolicy(
-            QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred
-        )
-        header_layout.addWidget(self.header_left_balance, 0, 0)
+        self.header_left_balance.setFixedWidth(104)
+        header_layout.addWidget(self.header_left_balance)
 
         self.nav_bar = QFrame()
         self.nav_bar.setObjectName("navBar")
         self.nav_bar.setFixedHeight(50)
-        self.nav_bar.setMinimumWidth(360)
+        self.nav_bar.setFixedWidth(360)
         nav_layout = QHBoxLayout(self.nav_bar)
         nav_layout.setContentsMargins(4, 4, 4, 4)
         nav_layout.setSpacing(2)
@@ -249,16 +275,18 @@ class MainWindow(QMainWindow):
             nav_layout.addWidget(button, 1)
             self.nav_buttons.append(button)
         self.nav_buttons[0].setChecked(True)
-        header_layout.addWidget(self.nav_bar, 0, 1, Qt.AlignmentFlag.AlignCenter)
+        header_layout.addStretch(1)
+        header_layout.addWidget(self.nav_bar, 0, Qt.AlignmentFlag.AlignCenter)
+        header_layout.addStretch(1)
 
         # Icon-only, mutually exclusive theme choices: the sun is light mode,
         # the moon is dark mode. Tooltips and accessible names keep the control
         # understandable without adding visible labels to the header.
         self.header_theme_control = QFrame()
         self.header_theme_control.setObjectName("headerThemeControl")
-        self.header_theme_control.setFixedSize(88, 44)
+        self.header_theme_control.setFixedSize(104, 48)
         theme_button_layout = QHBoxLayout(self.header_theme_control)
-        theme_button_layout.setContentsMargins(5, 5, 5, 5)
+        theme_button_layout.setContentsMargins(4, 4, 4, 4)
         theme_button_layout.setSpacing(4)
         self.header_theme_group = QButtonGroup(self)
         self.header_theme_group.setExclusive(True)
@@ -270,8 +298,8 @@ class MainWindow(QMainWindow):
         ):
             button.setObjectName("headerThemeButton")
             button.setCheckable(True)
-            button.setFixedSize(32, 32)
-            button.setIconSize(QSize(18, 18))
+            button.setFixedSize(36, 36)
+            button.setIconSize(QSize(20, 20))
             button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
             button.setAccessibleName(label)
             button.setToolTip(label)
@@ -285,7 +313,6 @@ class MainWindow(QMainWindow):
         header_layout.addWidget(
             self.header_theme_control,
             0,
-            2,
             Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter,
         )
         root.addWidget(header)
@@ -824,10 +851,10 @@ class MainWindow(QMainWindow):
         self.settings_group_icons.append((appearance_icon, "sun"))
         theme_control = QFrame()
         theme_control.setObjectName("themeSegment")
-        theme_control.setFixedHeight(44)
+        theme_control.setFixedSize(104, 48)
         theme_layout = QHBoxLayout(theme_control)
-        theme_layout.setContentsMargins(3, 3, 3, 3)
-        theme_layout.setSpacing(2)
+        theme_layout.setContentsMargins(4, 4, 4, 4)
+        theme_layout.setSpacing(4)
         self.theme_indicator = QFrame(theme_control)
         self.theme_indicator.setObjectName("themeSegmentIndicator")
         self.theme_indicator.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
@@ -843,13 +870,15 @@ class MainWindow(QMainWindow):
             button.setObjectName("segmentButton")
             button.setCheckable(True)
             button.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-            button.setFixedSize(52, 36)
-            button.setIconSize(QSize(18, 18))
+            button.setFixedSize(40, 40)
+            button.setIconSize(QSize(20, 20))
             button.setAccessibleName(label)
             button.setToolTip(label)
             self._theme_group.addButton(button)
             button.clicked.connect(lambda _checked=False, value=name: self._set_theme(value))
-            theme_layout.addWidget(button, 1)
+            theme_layout.addWidget(button)
+        theme_layout.insertStretch(0, 1)
+        theme_layout.addStretch(1)
         self.theme_dark_button.setChecked(self.theme_name == "dark")
         self.theme_light_button.setChecked(self.theme_name == "light")
         self._add_settings_row(

@@ -6,8 +6,9 @@ from unittest.mock import patch
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
 
+from PySide6.QtCore import QPoint
 from PySide6.QtGui import QFont
-from PySide6.QtWidgets import QApplication, QLabel
+from PySide6.QtWidgets import QApplication, QFrame, QLabel
 
 from tracker.app_paths import default_output_paths
 from tracker.config import load_config
@@ -48,7 +49,7 @@ class TestDesktopWindow(unittest.TestCase):
                 ])
                 self.assertEqual(window.status_badge.text(), "Bereit")
                 self.assertEqual(window._font_family, "Nunito")
-                self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.1")
+                self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.2")
                 self.assertEqual(window.theme_light_header_button.text(), "")
                 self.assertEqual(window.theme_dark_header_button.text(), "")
                 self.assertTrue(window.theme_dark_header_button.isChecked())
@@ -72,7 +73,7 @@ class TestDesktopWindow(unittest.TestCase):
             window = self.create_window(Path(temp))
             try:
                 header = window.nav_bar.parentWidget()
-                for width in (900, 1060, 1280):
+                for width in (900, 994, 1060, 1280):
                     window.resize(width, window.height())
                     self.app.processEvents()
                     self.assertAlmostEqual(
@@ -80,6 +81,12 @@ class TestDesktopWindow(unittest.TestCase):
                         header.rect().center().x(),
                         delta=1,
                     )
+                    self.assertLessEqual(
+                        window.header_theme_control.x() + window.header_theme_control.width(),
+                        header.width() - 22,
+                    )
+                self.assertEqual(window.header_theme_control.width(), 104)
+                self.assertEqual(window.header_theme_control.height(), 48)
                 for object_name in ("brandMark", "brandName", "brandSub", "themeIconTile", "themeTextLabel"):
                     self.assertIsNone(window.findChild(QLabel, object_name), object_name)
                 theme_buttons = (
@@ -99,6 +106,40 @@ class TestDesktopWindow(unittest.TestCase):
                 self.assertEqual(window.theme_dark_header_button.toolTip(), "Dunkelmodus")
                 self.assertEqual(window.theme_light_button.toolTip(), "Hellmodus")
                 self.assertEqual(window.theme_dark_button.toolTip(), "Dunkelmodus")
+            finally:
+                window.close()
+                self.app.processEvents()
+
+    def test_window_fits_screen_and_settings_theme_icons_are_unclipped(self):
+        with tempfile.TemporaryDirectory() as temp:
+            window = self.create_window(Path(temp))
+            try:
+                screen = self.app.primaryScreen()
+                if screen is not None:
+                    available = screen.availableGeometry()
+                    if available.width() > 100 and available.height() > 100:
+                        self.assertLessEqual(window.width() + 48, available.width())
+                        self.assertLessEqual(window.height() + 48, available.height())
+
+                available_width = screen.availableGeometry().width() if screen is not None else 994
+                test_width = max(window.minimumWidth(), min(994, available_width - 48))
+                window.resize(test_width, window.height())
+                window.nav_buttons[2].click()
+                self.app.processEvents()
+
+                scroll = window.settings_scroll
+                contents = scroll.widget()
+                theme_control = contents.findChild(QFrame, "themeSegment")
+                self.assertIsNotNone(theme_control)
+                self.assertEqual(scroll.horizontalScrollBar().maximum(), 0)
+                control_pos = theme_control.mapTo(contents, QPoint(0, 0))
+                self.assertGreaterEqual(control_pos.x(), 0)
+                self.assertLessEqual(control_pos.x() + theme_control.width(), contents.width())
+                self.assertEqual(theme_control.width(), 104)
+                self.assertEqual(theme_control.height(), 48)
+                for button in (window.theme_light_button, window.theme_dark_button):
+                    self.assertEqual(button.width(), 40)
+                    self.assertEqual(button.height(), 40)
             finally:
                 window.close()
                 self.app.processEvents()
