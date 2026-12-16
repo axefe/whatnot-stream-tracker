@@ -50,7 +50,7 @@ def manifest_bytes(**overrides) -> bytes:
         "channel": "stable",
         "platform": "windows-x64",
         "version": "1.4.2",
-        "setup_url": "https://updates.example.test/Whatnot-Stream-Tracker-v1.4.2-Setup.exe",
+        "setup_url": "https://updates.example.test/Setup-v1.4.2.exe",
         "sha256": "a" * 64,
         "release_notes": "Fehlerbehebungen",
     }
@@ -69,7 +69,7 @@ class TestVersionAndManifest(unittest.TestCase):
         release = parse_update_manifest(manifest_bytes(), "1.4.1")
         self.assertEqual(release, ReleaseInfo(
             version="1.4.2",
-            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.2-Setup.exe",
+            setup_url="https://updates.example.test/Setup-v1.4.2.exe",
             sha256="a" * 64,
             release_notes="Fehlerbehebungen",
         ))
@@ -121,7 +121,7 @@ class TestInstallerDownload(unittest.TestCase):
         self.payload = b"MZ" + b"test-installer" * 8
         self.release = ReleaseInfo(
             version="1.4.2",
-            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.2-Setup.exe",
+            setup_url="https://updates.example.test/Setup-v1.4.2.exe",
             sha256=hashlib.sha256(self.payload).hexdigest(),
             release_notes="Test",
         )

@@ -96,9 +96,9 @@ class TestV3PackagingAssets(unittest.TestCase):
     def test_product_version_is_144_and_ui_is_v3(self):
         root = Path(__file__).resolve().parents[1]
         main = (root / "tracker" / "gui" / "main_window.py").read_text(encoding="utf-8")
-        readme = (root / "README.md").read_text(encoding="utf-8")
+        theme = (root / "tracker" / "gui" / "theme.py").read_text(encoding="utf-8")
         self.assertIn('APP_VERSION = "1.4.4"', main)
-        self.assertIn("UI/UX-Konzept v3", readme)
+        self.assertIn("concept v3", theme)
 
 
 

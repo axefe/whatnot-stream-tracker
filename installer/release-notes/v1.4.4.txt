@@ -1,7 +1,0 @@
-Whatnot Stream Tracker v1.4.4
-
-- Behebt die abgeschnittene Beschriftung „Einstellungen“ in der Navigationsleiste. Die Breite aller drei Tabs wird aus den tatsächlichen Qt-Text-/Icon-Maßen berechnet; alle Tabs bleiben gleich breit.
-- Die Leiste bleibt mittig. Die gleitende Auswahl folgt der kompletten Tab-Geometrie und behält die 180-ms-Animation.
-- Sonne-/Mond-Schalter, Darstellungseinstellungen, Tracking, OCR und Export bleiben unverändert.
-
-Nutzer von v1.4.3 können dieses Update über die Update-Funktion der App laden. Nutzer von v1.4.0 müssen wegen der damals fehlenden Feed-Adresse mindestens v1.4.1 einmal manuell installieren.

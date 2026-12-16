@@ -227,7 +227,7 @@ try {
     if (-not (Test-Path -LiteralPath $AppExe -PathType Leaf)) { throw "Die Desktop-Anwendung wurde nicht erstellt: $AppExe" }
     if ((Get-Item -LiteralPath $AppExe).Length -lt 1MB) { throw 'Die erstellte Desktop-Anwendung ist unerwartet klein.' }
 
-    $BaseName = "Whatnot-Stream-Tracker-v$Version-Setup"
+    $BaseName = "Setup-v$Version"
     $FinalPath = Join-Path $DistDir ($BaseName + '.exe')
     $TemporaryBaseName = '.Whatnot-Stream-Tracker-' + [guid]::NewGuid().ToString('N')
     $TemporaryPath = Join-Path $DistDir ($TemporaryBaseName + '.exe')

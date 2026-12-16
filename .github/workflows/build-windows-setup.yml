@@ -64,27 +64,28 @@ jobs:
         run: |
           $smokeRoot = Join-Path $env:RUNNER_TEMP ("wst-manifest-smoke-" + [guid]::NewGuid().ToString('N'))
           $null = New-Item -ItemType Directory -Path $smokeRoot -Force
-          $setupName = "Whatnot-Stream-Tracker-v$env:RELEASE_VERSION-Setup.exe"
+          $setupName = "Setup-v$env:RELEASE_VERSION.exe"
           $setupPath = Join-Path $smokeRoot $setupName
           $manifestPath = Join-Path $smokeRoot 'latest.json'
           [System.IO.File]::WriteAllBytes($setupPath, [byte[]](0x4D, 0x5A, 0x43, 0x49))
           $tag = "v$env:RELEASE_VERSION"
           $downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$setupName"
-          & .\installer\create_update_manifest.ps1 -Version $env:RELEASE_VERSION -SetupPath $setupPath -DownloadUrl $downloadUrl -ReleaseNotes 'CI manifest smoke test' -OutputPath $manifestPath
+          & .\installer\create_update_manifest.ps1 -Version $env:RELEASE_VERSION -SetupPath $setupPath -DownloadUrl $downloadUrl -OutputPath $manifestPath
           $manifest = Get-Content -LiteralPath $manifestPath -Raw -Encoding UTF8 | ConvertFrom-Json
           $expectedSha = (Get-FileHash -LiteralPath $setupPath -Algorithm SHA256).Hash.ToLowerInvariant()
           if ($manifest.version -ne $env:RELEASE_VERSION) { throw 'Manifest-Version stimmt nicht.' }
           if ($manifest.sha256 -ne $expectedSha) { throw 'Manifest-SHA-256 stimmt nicht.' }
           if ($manifest.setup_url -ne $downloadUrl) { throw 'Manifest-Setup-URL stimmt nicht.' }
           if ($manifest.channel -ne 'stable' -or $manifest.platform -ne 'windows-x64') { throw 'Manifest-Kanal oder Plattform stimmt nicht.' }
+          if ($manifest.release_notes -ne '') { throw 'Manifest-Versionshinweise sollen leer sein.' }
           Remove-Item -LiteralPath $smokeRoot -Recurse -Force
 
       - name: Upload short-lived CI artifact
         if: ${{ !startsWith(github.ref, 'refs/tags/') }}
         uses: actions/upload-artifact@v4
         with:
-          name: Whatnot-Stream-Tracker-v${{ steps.version.outputs.version }}-Setup
-          path: dist/Whatnot-Stream-Tracker-v${{ steps.version.outputs.version }}-Setup.exe
+          name: Windows-Setup-v${{ steps.version.outputs.version }}
+          path: dist/Setup-v${{ steps.version.outputs.version }}.exe
           if-no-files-found: error
           retention-days: 7
 
@@ -95,15 +96,12 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           $tag = "v$env:RELEASE_VERSION"
-          $setupName = "Whatnot-Stream-Tracker-v$env:RELEASE_VERSION-Setup.exe"
+          $setupName = "Setup-v$env:RELEASE_VERSION.exe"
           $setupPath = Join-Path $env:GITHUB_WORKSPACE ("dist\" + $setupName)
-          $notesPath = Join-Path $env:GITHUB_WORKSPACE ("installer\release-notes\v$env:RELEASE_VERSION.txt")
           $manifestPath = Join-Path $env:GITHUB_WORKSPACE 'dist\latest.json'
           if (-not (Test-Path -LiteralPath $setupPath -PathType Leaf)) { throw "Setup-Datei fehlt: $setupPath" }
-          if (-not (Test-Path -LiteralPath $notesPath -PathType Leaf)) { throw "Release Notes fehlen: $notesPath" }
-          $releaseNotes = (Get-Content -LiteralPath $notesPath -Raw -Encoding UTF8).Trim()
           $downloadUrl = "https://github.com/$env:GITHUB_REPOSITORY/releases/download/$tag/$setupName"
-          & .\installer\create_update_manifest.ps1 -Version $env:RELEASE_VERSION -SetupPath $setupPath -DownloadUrl $downloadUrl -ReleaseNotes $releaseNotes -OutputPath $manifestPath
+          & .\installer\create_update_manifest.ps1 -Version $env:RELEASE_VERSION -SetupPath $setupPath -DownloadUrl $downloadUrl -OutputPath $manifestPath
 
       - name: Publish durable GitHub release assets
         if: ${{ startsWith(github.ref, 'refs/tags/v') }}
@@ -113,17 +111,15 @@ jobs:
           RELEASE_VERSION: ${{ steps.version.outputs.version }}
         run: |
           $tag = "v$env:RELEASE_VERSION"
-          $setupName = "Whatnot-Stream-Tracker-v$env:RELEASE_VERSION-Setup.exe"
+          $setupName = "Setup-v$env:RELEASE_VERSION.exe"
           $setupPath = Join-Path $env:GITHUB_WORKSPACE ("dist\" + $setupName)
           $manifestPath = Join-Path $env:GITHUB_WORKSPACE 'dist\latest.json'
-          $notesPath = Join-Path $env:GITHUB_WORKSPACE ("installer\release-notes\v$env:RELEASE_VERSION.txt")
           if (-not (Test-Path -LiteralPath $setupPath -PathType Leaf)) { throw "Setup-Datei fehlt: $setupPath" }
           if (-not (Test-Path -LiteralPath $manifestPath -PathType Leaf)) { throw "Update-Manifest fehlt: $manifestPath" }
-          if (-not (Test-Path -LiteralPath $notesPath -PathType Leaf)) { throw "Release Notes fehlen: $notesPath" }
 
           gh release view $tag --repo $env:GITHUB_REPOSITORY *> $null
           if ($LASTEXITCODE -eq 0) {
             throw "GitHub-Release $tag existiert bereits; Setup und Manifest werden nicht überschrieben. Bitte den Release manuell prüfen."
           }
-          gh release create $tag $setupPath $manifestPath --repo $env:GITHUB_REPOSITORY --title "Whatnot Stream Tracker $tag" --notes-file $notesPath --verify-tag --latest
+          gh release create $tag $setupPath $manifestPath --repo $env:GITHUB_REPOSITORY --title $tag --notes "" --verify-tag --latest
           if ($LASTEXITCODE -ne 0) { throw "GitHub-Release $tag konnte nicht erstellt werden." }

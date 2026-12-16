@@ -20,7 +20,7 @@ class TestUpdateDialog(unittest.TestCase):
     def make_dialog(self):
         release = ReleaseInfo(
             version="1.4.2",
-            setup_url="https://updates.example.test/Whatnot-Stream-Tracker-v1.4.2-Setup.exe",
+            setup_url="https://updates.example.test/Setup-v1.4.2.exe",
             sha256="a" * 64,
             release_notes="Schnellere Update-Prüfung",
         )

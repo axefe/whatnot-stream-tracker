@@ -22,7 +22,7 @@ if (-not $Uri.IsAbsoluteUri -or $Uri.Scheme -ne 'https' -or $Uri.UserInfo -or $U
     throw 'DownloadUrl muss eine absolute HTTPS-Adresse ohne Zugangsdaten oder Fragment sein.'
 }
 $UrlFileName = [IO.Path]::GetFileName([Uri]::UnescapeDataString($Uri.AbsolutePath))
-$ExpectedName = "Whatnot-Stream-Tracker-v$Version-Setup.exe"
+$ExpectedName = "Setup-v$Version.exe"
 if ($UrlFileName -ne $ExpectedName) {
     throw "Die DownloadUrl muss auf $ExpectedName zeigen."
 }

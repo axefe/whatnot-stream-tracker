@@ -18,26 +18,37 @@ class TestReleaseMetadata(unittest.TestCase):
         app_source = (ROOT / "tracker" / "gui" / "main_window.py").read_text(encoding="utf-8")
         inno_source = (ROOT / "installer" / "build-assets" / "desktop.iss").read_text(encoding="utf-8")
         build_source = (ROOT / "installer" / "build_desktop.ps1").read_text(encoding="utf-8")
+        manifest_tool = (ROOT / "installer" / "create_update_manifest.ps1").read_text(encoding="utf-8")
         workflow_source = (ROOT / ".github" / "workflows" / "build-windows-setup.yml").read_text(encoding="utf-8")
-        readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
         self.assertEqual(version, "1.4.4")
-        release_notes_144 = ROOT / "installer" / "release-notes" / "v1.4.4.txt"
-        self.assertTrue(release_notes_144.is_file())
-        self.assertIn("Nutzer von v1.4.3", release_notes_144.read_text(encoding="utf-8"))
         self.assertIn(f'APP_VERSION = "{version}"', app_source)
         self.assertIn(f'#define ProductVersion "{version}"', inno_source)
         self.assertIn(f"$Version -ne '{version}'", build_source)
-        setup_name = f"Whatnot-Stream-Tracker-v{version}-Setup"
-        self.assertIn("name: Whatnot-Stream-Tracker-v${{ steps.version.outputs.version }}-Setup", workflow_source)
-        self.assertIn("path: dist/Whatnot-Stream-Tracker-v${{ steps.version.outputs.version }}-Setup.exe", workflow_source)
+        self.assertIn('$BaseName = "Setup-v$Version"', build_source)
+        self.assertIn('$ExpectedName = "Setup-v$Version.exe"', manifest_tool)
+        self.assertIn('OutputBaseFilename=Setup-v{#ProductVersion}', inno_source)
+        self.assertIn('name: Windows-Setup-v${{ steps.version.outputs.version }}', workflow_source)
+        self.assertIn('path: dist/Setup-v${{ steps.version.outputs.version }}.exe', workflow_source)
+        self.assertEqual(workflow_source.count('$setupName = "Setup-v$env:RELEASE_VERSION.exe"'), 3)
+        self.assertIn('--title $tag --notes ""', workflow_source)
         self.assertIn("refs/tags/v", workflow_source)
         self.assertIn("gh release create", workflow_source)
         self.assertIn("Smoke-test update-manifest generation", workflow_source)
+        self.assertNotIn("release-notes", workflow_source)
+        self.assertNotIn("Whatnot Stream Tracker $tag", workflow_source)
         self.assertNotIn("--clobber", workflow_source)
         self.assertIn("Setup und Manifest werden nicht überschrieben", workflow_source)
         self.assertIn("latest.json", workflow_source)
-        self.assertIn(f"dist\{setup_name}.exe", readme)
+
+    def test_user_guides_are_removed_and_legal_notices_are_preserved(self):
+        self.assertFalse((ROOT / "README.md").exists())
+        self.assertFalse((ROOT / "installer" / "README.md").exists())
+        notes_dir = ROOT / "installer" / "release-notes"
+        self.assertFalse(notes_dir.exists())
+        self.assertTrue((ROOT / "installer" / "THIRD_PARTY_NOTICES.md").is_file())
+        self.assertTrue((ROOT / "installer" / "THIRD_PARTY_NOTICES.txt").is_file())
+        self.assertTrue((ROOT / "licenses" / "LGPL-3.0.txt").is_file())
 
     def test_v3_font_is_loaded_and_bundled_with_its_license(self):
         main_source = (ROOT / "tracker" / "gui" / "main_window.py").read_text(encoding="utf-8")
@@ -52,7 +63,6 @@ class TestReleaseMetadata(unittest.TestCase):
         manifest_tool = (ROOT / "installer" / "create_update_manifest.ps1").read_text(encoding="utf-8")
         launcher_source = (ROOT / "tracker" / "gui" / "update_launcher.py").read_text(encoding="utf-8")
         inno_source = (ROOT / "installer" / "build-assets" / "desktop.iss").read_text(encoding="utf-8")
-        release_notes = (ROOT / "installer" / "release-notes" / "v1.4.1.txt").read_text(encoding="utf-8")
 
         self.assertEqual(UPDATE_MANIFEST_URL, EXPECTED_FEED_URL)
         self.assertEqual(UPDATE_CHANNEL, "stable")
@@ -61,8 +71,9 @@ class TestReleaseMetadata(unittest.TestCase):
         self.assertIn("CreateNew", manifest_tool)
         self.assertIn("/SILENT", launcher_source)
         self.assertIn("AppId={{180597F2-40DE-4A36-A1A2-101C929B2964}", inno_source)
-        self.assertIn("1.4.0 müssen 1.4.1 einmal manuell installieren", release_notes)
-        self.assertTrue((ROOT / "installer" / "release-notes" / "v1.4.1.txt").is_file())
+        self.assertIn("product = 'whatnot-stream-tracker'", manifest_tool)
+        self.assertIn('setup_url = $DownloadUrl', manifest_tool)
+        self.assertIn("release_notes = $ReleaseNotes", manifest_tool)
 
 
 if __name__ == "__main__":
