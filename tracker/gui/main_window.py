@@ -1,4 +1,4 @@
-"""Desktop window for the Whatnot Stream Tracker (UI/UX-Konzept v3, Release v1.4.3)."""
+"""Desktop window for the Whatnot Stream Tracker (UI/UX-Konzept v3, Release v1.4.4)."""
 from __future__ import annotations
 
 import copy
@@ -46,10 +46,12 @@ from tracker.gui.worker import TrackerWorker, pil_to_qimage
 from tracker.update_config import AUTO_CHECK_DELAY_MS, UPDATE_CHANNEL, UPDATE_MANIFEST_URL
 from tracker.update_service import ReleaseInfo
 
-APP_VERSION = "1.4.3"
+APP_VERSION = "1.4.4"
 
 ANNOUNCE_MS = 4000  # footer message stays visible this long
 NAV_SLIDE_MS = 180  # navigation pill slides to the active tab
+NAV_BUTTON_MIN_WIDTH = 128  # keeps short tabs balanced with the long German label
+NAV_BUTTON_SIZE_GUTTER = 8  # checked font weight and platform style safety room
 PAGE_FADE_MS = 160  # page content fades in after a tab change
 SALE_FLASH_MS = 700  # "last sale" card highlights after a saved sale
 
@@ -170,6 +172,7 @@ class MainWindow(QMainWindow):
         self._preview_timer.setInterval(1400)
         self._preview_timer.timeout.connect(self._capture_idle_preview)
         self._apply_theme()
+        self._fit_navigation_tabs()
         self._refresh_region_labels()
         self._refresh_controls()
         self._update_output_label()
@@ -1087,6 +1090,40 @@ class MainWindow(QMainWindow):
         page.setGraphicsEffect(None)
         if self._faded_page is page:
             self._faded_page = None
+
+    def _fit_navigation_tabs(self) -> None:
+        """Give every tab the width needed by the widest icon/label pair.
+
+        The long German label was clipped because the three tabs shared a
+        fixed 360 px pill. Measure Qt's actual styled size hints after
+        icons and the application font are applied, then use the same
+        width for all tabs. The indicator already animates to each button's
+        geometry, so it follows the resulting width without hard-coded
+        animation offsets.
+        """
+        if not self.nav_buttons:
+            return
+
+        for button in self.nav_buttons:
+            button.ensurePolished()
+        tab_width = max(
+            NAV_BUTTON_MIN_WIDTH,
+            max(button.sizeHint().width() for button in self.nav_buttons)
+            + NAV_BUTTON_SIZE_GUTTER,
+        )
+        for button in self.nav_buttons:
+            button.setFixedWidth(tab_width)
+
+        layout = self.nav_bar.layout()
+        margins = layout.contentsMargins()
+        spacing = max(0, layout.spacing())
+        # Account for the 1 px stylesheet border on each side of the pill.
+        self.nav_bar.setFixedWidth(
+            len(self.nav_buttons) * tab_width
+            + max(0, len(self.nav_buttons) - 1) * spacing
+            + margins.left() + margins.right()
+            + 2
+        )
 
     def _position_nav_indicator(self) -> None:
         if not self.nav_buttons:

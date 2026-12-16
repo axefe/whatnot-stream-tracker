@@ -12,7 +12,7 @@ from PySide6.QtWidgets import QApplication, QFrame, QLabel
 
 from tracker.app_paths import default_output_paths
 from tracker.config import load_config
-from tracker.gui.main_window import MainWindow
+from tracker.gui.main_window import MainWindow, NAV_SLIDE_MS
 
 
 class TestDesktopWindow(unittest.TestCase):
@@ -49,7 +49,7 @@ class TestDesktopWindow(unittest.TestCase):
                 ])
                 self.assertEqual(window.status_badge.text(), "Bereit")
                 self.assertEqual(window._font_family, "Nunito")
-                self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.3")
+                self.assertEqual(window.version_label.text(), "Whatnot Stream Tracker  ·  v1.4.4")
                 self.assertEqual(window.theme_light_header_button.text(), "")
                 self.assertEqual(window.theme_dark_header_button.text(), "")
                 self.assertTrue(window.theme_dark_header_button.isChecked())
@@ -68,18 +68,53 @@ class TestDesktopWindow(unittest.TestCase):
                 window.close()
                 self.app.processEvents()
 
+    def test_navigation_tabs_fit_their_full_label_and_animate_to_actual_geometry(self):
+        with tempfile.TemporaryDirectory() as temp:
+            window = self.create_window(Path(temp))
+            try:
+                self.assertGreater(window.nav_bar.width(), 360)
+                tab_widths = [button.width() for button in window.nav_buttons]
+                self.assertEqual(len(set(tab_widths)), 1, "all three navigation tabs should stay balanced")
+                for button in window.nav_buttons:
+                    self.assertGreaterEqual(
+                        button.width(), button.sizeHint().width(),
+                        f"{button.text()!r} is clipped: width={button.width()}, required={button.sizeHint().width()}",
+                    )
+
+                for button in window.nav_buttons:
+                    button.click()
+                    self.app.processEvents()
+                    self.assertTrue(button.isChecked())
+                    self.assertGreaterEqual(button.width(), button.sizeHint().width(), button.text())
+                    self.assertIsNotNone(window._nav_animation)
+                    self.assertEqual(window._nav_animation.duration(), NAV_SLIDE_MS)
+                    self.assertEqual(window._nav_animation.endValue(), button.geometry())
+            finally:
+                if window._nav_animation is not None:
+                    window._nav_animation.stop()
+                window.close()
+                self.app.processEvents()
+
     def test_header_is_clean_centered_and_uses_icon_only_theme_buttons(self):
         with tempfile.TemporaryDirectory() as temp:
             window = self.create_window(Path(temp))
             try:
                 header = window.nav_bar.parentWidget()
-                for width in (900, 994, 1060, 1280):
+                for width in (900, 994, 1053, 1060, 1280):
                     window.resize(width, window.height())
                     self.app.processEvents()
                     self.assertAlmostEqual(
                         window.nav_bar.geometry().center().x(),
                         header.rect().center().x(),
                         delta=1,
+                    )
+                    self.assertGreaterEqual(
+                        window.nav_bar.geometry().left(),
+                        window.header_left_balance.geometry().right() + 16,
+                    )
+                    self.assertLessEqual(
+                        window.nav_bar.geometry().right() + 16,
+                        window.header_theme_control.x(),
                     )
                     # No navigation tab/focus ring may spill past the pill's
                     # 4 px inner layout margin or become clipped at its edge.

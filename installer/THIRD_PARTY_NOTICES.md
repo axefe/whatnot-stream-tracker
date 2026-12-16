@@ -1,4 +1,4 @@
-# Third-party components included with Whatnot Stream Tracker v1.4.3
+# Third-party components included with Whatnot Stream Tracker v1.4.4
 
 The Windows installer bundles the packages, Qt/PySide6 runtime, Tesseract executable and OCR language data listed below. Full license text files are installed in the app's `licenses` directory unless otherwise noted. Please retain these notices when redistributing the installer.
 

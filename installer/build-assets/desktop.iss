@@ -1,5 +1,5 @@
 #define ProductName "Whatnot Stream Tracker"
-#define ProductVersion "1.4.3"
+#define ProductVersion "1.4.4"
 #define ProductPublisher "AX Cards"
 #define ProductExe "WhatnotStreamTracker.exe"
 #define ProjectRoot AddBackslash(SourcePath) + "..\\.."

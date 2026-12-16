@@ -1,4 +1,4 @@
-"""Display-free checks for the v1.4.3 design tokens and GUI helpers."""
+"""Display-free checks for the v1.4.4 design tokens and GUI helpers."""
 import re
 import unittest
 from pathlib import Path
@@ -93,11 +93,11 @@ class TestV3PackagingAssets(unittest.TestCase):
         self.assertIn('"Nunito-Variable.ttf"', spec)
         self.assertIn('"OFL-Nunito.txt"', spec)
 
-    def test_product_version_is_143_and_ui_is_v3(self):
+    def test_product_version_is_144_and_ui_is_v3(self):
         root = Path(__file__).resolve().parents[1]
         main = (root / "tracker" / "gui" / "main_window.py").read_text(encoding="utf-8")
         readme = (root / "README.md").read_text(encoding="utf-8")
-        self.assertIn('APP_VERSION = "1.4.3"', main)
+        self.assertIn('APP_VERSION = "1.4.4"', main)
         self.assertIn("UI/UX-Konzept v3", readme)
 
 

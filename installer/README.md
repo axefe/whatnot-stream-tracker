@@ -1,8 +1,8 @@
-# Whatnot Stream Tracker Desktop-Setup v1.4.3
+# Whatnot Stream Tracker Desktop-Setup v1.4.4
 
 ## Ziel
 
-Eigenständiges Windows-x64-Setup für den Whatnot Stream Tracker mit UI nach Konzept v3. Das Setup enthält die Desktop-App, PySide6 und Tesseract samt deutschen und englischen OCR-Sprachmodellen. v1.4.3 hält die aktive Navigationsregisterkarte vollständig innerhalb der Kopfzeile und richtet die Leiste exakt mittig aus; die Theme-Schalter bleiben runde Icons. v1.4.1 aktivierte den öffentlichen Update-Feed; Nutzer von v1.4.0 müssen mindestens v1.4.1 einmalig manuell installieren.
+Eigenständiges Windows-x64-Setup für den Whatnot Stream Tracker mit UI nach Konzept v3. Das Setup enthält die Desktop-App, PySide6 und Tesseract samt deutschen und englischen OCR-Sprachmodellen. v1.4.4 berechnet die Breite aller Navigationstabs aus den Qt-Text-/Icon-Maßen, damit „Einstellungen“ vollständig sichtbar bleibt; alle Tabs sind gleich breit, die Leiste bleibt mittig und der Auswahlindikator animiert auf die echte Tab-Geometrie. v1.4.1 aktivierte den öffentlichen Update-Feed; Nutzer von v1.4.0 müssen mindestens v1.4.1 einmalig manuell installieren.
 
 ## Öffentlicher Update-Feed
 
@@ -34,7 +34,7 @@ Das Skript findet eine passende Python-3.14.11-x64-Installation oder lädt den o
 Ergebnis:
 
 ```text
-dist\Whatnot-Stream-Tracker-v1.4.3-Setup.exe
+dist\Whatnot-Stream-Tracker-v1.4.4-Setup.exe
 ```
 
 ## CI und dauerhafte Release-Veröffentlichung
@@ -47,11 +47,11 @@ dist\Whatnot-Stream-Tracker-v1.4.3-Setup.exe
 Vor jedem Release müssen `APP_VERSION`, `setup_version`, Inno-Produktversion, Buildskript-Version und der Tag übereinstimmen. Lege außerdem die Klartext-Release-Notizen unter `installer/release-notes/vX.Y.Z.txt` ab. Erst der bewusste Push des passenden Tags löst die öffentliche Veröffentlichung aus:
 
 ```powershell
-git tag v1.4.3
-git push origin v1.4.3
+git tag v1.4.4
+git push origin v1.4.4
 ```
 
-Dieser Quellcode-Stand erstellt oder pusht selbst **keinen** Release-Tag. Der v1.4.3-Release ist erst für Nutzer verfügbar, nachdem der Windows-Workflow erfolgreich gelaufen ist und die Assets angehängt hat.
+Dieser Quellcode-Stand erstellt oder pusht selbst **keinen** Release-Tag. Der v1.4.4-Release ist erst für Nutzer verfügbar, nachdem der Windows-Workflow erfolgreich gelaufen ist und die Assets angehängt hat.
 
 ## Bekannte Grenzen
 

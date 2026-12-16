@@ -140,7 +140,7 @@ try {
 
     $Versions = Get-Content -LiteralPath $VersionFile -Raw -Encoding UTF8 | ConvertFrom-Json
     $Version = [string]$Versions.setup_version
-    if ($Version -ne '1.4.3') { throw "Versionsabweichung: Buildskript/Desktop erwarten v1.4.3, versions.json enthält $Version." }
+    if ($Version -ne '1.4.4') { throw "Versionsabweichung: Buildskript/Desktop erwarten v1.4.4, versions.json enthält $Version." }
     if ($Versions.target_architecture -ne 'x64') { throw 'Der Desktop-Installer ist derzeit nur für Windows x64 eingerichtet.' }
 
     try {

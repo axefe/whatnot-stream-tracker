@@ -21,10 +21,10 @@ class TestReleaseMetadata(unittest.TestCase):
         workflow_source = (ROOT / ".github" / "workflows" / "build-windows-setup.yml").read_text(encoding="utf-8")
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
 
-        self.assertEqual(version, "1.4.3")
-        release_notes_143 = ROOT / "installer" / "release-notes" / "v1.4.3.txt"
-        self.assertTrue(release_notes_143.is_file())
-        self.assertIn("Nutzer von v1.4.2", release_notes_143.read_text(encoding="utf-8"))
+        self.assertEqual(version, "1.4.4")
+        release_notes_144 = ROOT / "installer" / "release-notes" / "v1.4.4.txt"
+        self.assertTrue(release_notes_144.is_file())
+        self.assertIn("Nutzer von v1.4.3", release_notes_144.read_text(encoding="utf-8"))
         self.assertIn(f'APP_VERSION = "{version}"', app_source)
         self.assertIn(f'#define ProductVersion "{version}"', inno_source)
         self.assertIn(f"$Version -ne '{version}'", build_source)
